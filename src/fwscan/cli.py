@@ -76,7 +76,7 @@ def scan(
             console.print(f"  {fmt.upper():>5}: [cyan]{path}[/cyan]")
 
     # Exit code: 1 if critical or high findings exist
-    critical_or_high = result.summary.get("critical", 0) + result.summary.get("high", 0)
+    critical_or_high = result.summary.get("CRITICAL", 0) + result.summary.get("HIGH", 0)
     if critical_or_high > 0:
         console.print(f"\n[red]⚠ {critical_or_high} critical/high findings — exit code 1[/red]")
         sys.exit(1)
@@ -91,18 +91,18 @@ def _print_summary(summary: dict, duration: float, cached: bool):
     table.add_column("Count", justify="right")
 
     colors = {
-        "critical": "red",
-        "high": "bright_red",
-        "medium": "yellow",
-        "low": "blue",
-        "info": "dim",
+        "CRITICAL": "red",
+        "HIGH": "bright_red",
+        "MEDIUM": "yellow",
+        "LOW": "blue",
+        "INFO": "dim",
     }
 
-    for level in ("critical", "high", "medium", "low", "info"):
+    for level in ("CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO"):
         count = summary.get(level, 0)
         if count > 0:
             table.add_row(
-                f"[{colors[level]}]{level.upper()}[/{colors[level]}]",
+                f"[{colors[level]}]{level}[/{colors[level]}]",
                 str(count),
             )
 
