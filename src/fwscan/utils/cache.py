@@ -45,7 +45,8 @@ def cache_get(sha256: str, db_path: Path = DEFAULT_DB) -> list | None:
         conn.close()
         if row:
             log.info("cache_hit", sha256=sha256[:12])
-            return json.loads(row[0])
+            raw = json.loads(row[0])
+            return _dicts_to_findings(raw)
     except Exception:
         log.warning("cache_read_failed", sha256=sha256[:12], exc_info=True)
     return None
@@ -58,10 +59,33 @@ def cache_set(sha256: str, findings: list, db_path: Path = DEFAULT_DB) -> None:
         conn.execute(
             "INSERT OR REPLACE INTO scan_cache (sha256, findings, scanned_at) "
             "VALUES (?, ?, datetime('now'))",
-            (sha256, json.dumps(findings)),
+            (sha256, json.dumps([f.to_dict() if hasattr(f, 'to_dict') else f for f in findings])),
         )
         conn.commit()
         conn.close()
         log.info("cache_stored", sha256=sha256[:12], count=len(findings))
     except Exception:
         log.warning("cache_write_failed", sha256=sha256[:12], exc_info=True)
+
+
+def _dicts_to_findings(raw: list) -> list:
+    """Convert cached dicts back to Finding objects."""
+    from fwscan.utils.scoring import Finding, Severity
+
+    findings = []
+    for item in raw:
+        if isinstance(item, dict):
+            sev_name = item.get("severity", "UNKNOWN")
+            findings.append(Finding(
+                finding_type=item.get("finding_type", ""),
+                title=item.get("title", ""),
+                description=item.get("description", ""),
+                severity=Severity[sev_name] if sev_name in Severity.__members__ else Severity.UNKNOWN,
+                file_path=item.get("file_path", ""),
+                confidence=item.get("confidence", 1.0),
+                cve_id=item.get("cve_id", ""),
+                cvss_score=item.get("cvss_score", 0.0),
+                remediation=item.get("remediation", ""),
+                metadata=item.get("metadata", {}),
+            ))
+    return findings

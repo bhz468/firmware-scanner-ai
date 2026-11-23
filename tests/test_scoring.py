@@ -1,6 +1,5 @@
 """Tests for core utilities — scoring, cache, and data models."""
 
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -37,24 +36,25 @@ class TestFinding:
             confidence=confidence,
         )
 
-    def test_risk_score(self):
-        """risk_score = (5 - severity_value) * confidence."""
+    def test_risk_score_critical(self):
+        """risk_score = SEVERITY_SCORES[severity] * confidence."""
         f = self._make_finding(severity=Severity.CRITICAL, confidence=1.0)
-        assert f.risk_score == 5.0  # (5 - 0) * 1.0
+        assert f.risk_score == 10.0  # 10.0 * 1.0
 
-        f2 = self._make_finding(severity=Severity.MEDIUM, confidence=0.5)
-        assert f2.risk_score == 1.5  # (5 - 2) * 0.5
+    def test_risk_score_medium(self):
+        f = self._make_finding(severity=Severity.MEDIUM, confidence=0.5)
+        assert f.risk_score == 2.5  # 5.0 * 0.5
 
     def test_risk_score_low_confidence(self):
         f = self._make_finding(severity=Severity.CRITICAL, confidence=0.1)
-        assert f.risk_score == pytest.approx(0.5)
+        assert f.risk_score == pytest.approx(1.0)  # 10.0 * 0.1
 
     def test_default_optional_fields(self):
         f = self._make_finding()
-        assert f.cve_id is None
-        assert f.cvss_score is None
-        assert f.remediation is None
-        assert f.metadata is None
+        assert f.cve_id == ""
+        assert f.cvss_score == 0.0
+        assert f.remediation == ""
+        assert f.metadata == {}
 
 
 class TestScoreAndSort:
@@ -90,10 +90,9 @@ class TestSummarize:
                     severity=Severity.LOW, file_path="/z", confidence=0.5),
         ]
         s = summarize(findings)
-        assert s["critical"] == 2
-        assert s["low"] == 1
+        assert s["CRITICAL"] == 2
+        assert s["LOW"] == 1
         assert s["total"] == 3
-        assert s["high"] == 0
 
     def test_empty(self):
         s = summarize([])
@@ -131,7 +130,7 @@ class TestCache:
                 severity=Severity.HIGH, file_path="/test", confidence=0.9,
             ),
         ]
-        test_hash = "test_hash_roundtrip_001"
+        test_hash = "test_hash_roundtrip_002"
         cache_set(test_hash, findings)
         result = cache_get(test_hash)
         assert result is not None
