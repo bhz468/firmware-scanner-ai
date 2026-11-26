@@ -155,20 +155,22 @@ def _scan_text(path: Path, content: str, is_config: bool) -> list[Finding]:
             matched_lines.add(line_no)
             algo = "MD5" if re.search(r"(?i)md5", line) else "SHA-1"
 
-            findings.append(Finding(
-                finding_type="crypto",
-                title=f"Weak hash algorithm: {algo}",
-                description=(
-                    f"File '{path.name}' line {line_no} references {algo}. "
-                    f"{algo} has known collision attacks and should not be used "
-                    "for integrity verification or password storage."
-                ),
-                severity=Severity.MEDIUM if algo == "SHA-1" else Severity.HIGH,
-                file_path=str(path),
-                confidence=_compute_confidence(is_config, is_comment),
-                remediation=f"Replace {algo} with SHA-256 or SHA-3.",
-                metadata={"line": line_no, "algorithm": algo},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="crypto",
+                    title=f"Weak hash algorithm: {algo}",
+                    description=(
+                        f"File '{path.name}' line {line_no} references {algo}. "
+                        f"{algo} has known collision attacks and should not be used "
+                        "for integrity verification or password storage."
+                    ),
+                    severity=Severity.MEDIUM if algo == "SHA-1" else Severity.HIGH,
+                    file_path=str(path),
+                    confidence=_compute_confidence(is_config, is_comment),
+                    remediation=f"Replace {algo} with SHA-256 or SHA-3.",
+                    metadata={"line": line_no, "algorithm": algo},
+                )
+            )
 
         # --- Weak ciphers ---
         if WEAK_CIPHER_PATTERN.search(line):
@@ -176,38 +178,42 @@ def _scan_text(path: Path, content: str, is_config: bool) -> list[Finding]:
             match = WEAK_CIPHER_PATTERN.search(line)
             cipher = match.group().upper() if match else "unknown"
 
-            findings.append(Finding(
-                finding_type="crypto",
-                title=f"Weak cipher: {cipher}",
-                description=(
-                    f"File '{path.name}' line {line_no} references {cipher}. "
-                    "This cipher is broken or deprecated and offers insufficient security."
-                ),
-                severity=Severity.HIGH,
-                file_path=str(path),
-                confidence=_compute_confidence(is_config, is_comment),
-                remediation="Use AES-256-GCM or ChaCha20-Poly1305 instead.",
-                metadata={"line": line_no, "cipher": cipher},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="crypto",
+                    title=f"Weak cipher: {cipher}",
+                    description=(
+                        f"File '{path.name}' line {line_no} references {cipher}. "
+                        "This cipher is broken or deprecated and offers insufficient security."
+                    ),
+                    severity=Severity.HIGH,
+                    file_path=str(path),
+                    confidence=_compute_confidence(is_config, is_comment),
+                    remediation="Use AES-256-GCM or ChaCha20-Poly1305 instead.",
+                    metadata={"line": line_no, "cipher": cipher},
+                )
+            )
 
         # --- Weak TLS/SSL ---
         if WEAK_TLS_PATTERN.search(line):
             matched_lines.add(line_no)
 
-            findings.append(Finding(
-                finding_type="crypto",
-                title="Obsolete TLS/SSL version",
-                description=(
-                    f"File '{path.name}' line {line_no} references an obsolete "
-                    "SSL/TLS version. SSLv2, SSLv3, and TLS 1.0 have known "
-                    "vulnerabilities (POODLE, BEAST, etc.)."
-                ),
-                severity=Severity.HIGH,
-                file_path=str(path),
-                confidence=_compute_confidence(is_config, is_comment),
-                remediation="Use TLS 1.2 as minimum, prefer TLS 1.3.",
-                metadata={"line": line_no},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="crypto",
+                    title="Obsolete TLS/SSL version",
+                    description=(
+                        f"File '{path.name}' line {line_no} references an obsolete "
+                        "SSL/TLS version. SSLv2, SSLv3, and TLS 1.0 have known "
+                        "vulnerabilities (POODLE, BEAST, etc.)."
+                    ),
+                    severity=Severity.HIGH,
+                    file_path=str(path),
+                    confidence=_compute_confidence(is_config, is_comment),
+                    remediation="Use TLS 1.2 as minimum, prefer TLS 1.3.",
+                    metadata={"line": line_no},
+                )
+            )
 
         # --- Short RSA keys ---
         key_match = SHORT_KEY_PATTERN.search(line)
@@ -215,19 +221,21 @@ def _scan_text(path: Path, content: str, is_config: bool) -> list[Finding]:
             matched_lines.add(line_no)
             key_size = key_match.group(1)
 
-            findings.append(Finding(
-                finding_type="crypto",
-                title=f"Short RSA key: {key_size} bits",
-                description=(
-                    f"File '{path.name}' line {line_no} specifies a {key_size}-bit "
-                    "RSA key. Keys under 2048 bits are considered breakable."
-                ),
-                severity=Severity.CRITICAL if key_size == "512" else Severity.HIGH,
-                file_path=str(path),
-                confidence=_compute_confidence(is_config, is_comment),
-                remediation="Use RSA 2048-bit minimum, prefer 4096-bit or switch to Ed25519.",
-                metadata={"line": line_no, "key_size": int(key_size)},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="crypto",
+                    title=f"Short RSA key: {key_size} bits",
+                    description=(
+                        f"File '{path.name}' line {line_no} specifies a {key_size}-bit "
+                        "RSA key. Keys under 2048 bits are considered breakable."
+                    ),
+                    severity=Severity.CRITICAL if key_size == "512" else Severity.HIGH,
+                    file_path=str(path),
+                    confidence=_compute_confidence(is_config, is_comment),
+                    remediation="Use RSA 2048-bit minimum, prefer 4096-bit or switch to Ed25519.",
+                    metadata={"line": line_no, "key_size": int(key_size)},
+                )
+            )
 
     return findings
 

@@ -27,10 +27,7 @@ def file_sha256(path: Path) -> str:
 def _connect(db_path: Path) -> sqlite3.Connection:
     """Open or create the cache database."""
     conn = sqlite3.connect(str(db_path))
-    conn.execute(
-        "CREATE TABLE IF NOT EXISTS scan_cache "
-        "(sha256 TEXT PRIMARY KEY, findings TEXT, scanned_at TEXT)"
-    )
+    conn.execute("CREATE TABLE IF NOT EXISTS scan_cache (sha256 TEXT PRIMARY KEY, findings TEXT, scanned_at TEXT)")
     conn.commit()
     return conn
 
@@ -39,9 +36,7 @@ def cache_get(sha256: str, db_path: Path = DEFAULT_DB) -> list | None:
     """Return cached findings or None if not found."""
     try:
         conn = _connect(db_path)
-        row = conn.execute(
-            "SELECT findings FROM scan_cache WHERE sha256 = ?", (sha256,)
-        ).fetchone()
+        row = conn.execute("SELECT findings FROM scan_cache WHERE sha256 = ?", (sha256,)).fetchone()
         conn.close()
         if row:
             log.info("cache_hit", sha256=sha256[:12])
@@ -57,9 +52,8 @@ def cache_set(sha256: str, findings: list, db_path: Path = DEFAULT_DB) -> None:
     try:
         conn = _connect(db_path)
         conn.execute(
-            "INSERT OR REPLACE INTO scan_cache (sha256, findings, scanned_at) "
-            "VALUES (?, ?, datetime('now'))",
-            (sha256, json.dumps([f.to_dict() if hasattr(f, 'to_dict') else f for f in findings])),
+            "INSERT OR REPLACE INTO scan_cache (sha256, findings, scanned_at) VALUES (?, ?, datetime('now'))",
+            (sha256, json.dumps([f.to_dict() if hasattr(f, "to_dict") else f for f in findings])),
         )
         conn.commit()
         conn.close()
@@ -76,16 +70,18 @@ def _dicts_to_findings(raw: list) -> list:
     for item in raw:
         if isinstance(item, dict):
             sev_name = item.get("severity", "UNKNOWN")
-            findings.append(Finding(
-                finding_type=item.get("finding_type", ""),
-                title=item.get("title", ""),
-                description=item.get("description", ""),
-                severity=Severity[sev_name] if sev_name in Severity.__members__ else Severity.UNKNOWN,
-                file_path=item.get("file_path", ""),
-                confidence=item.get("confidence", 1.0),
-                cve_id=item.get("cve_id", ""),
-                cvss_score=item.get("cvss_score", 0.0),
-                remediation=item.get("remediation", ""),
-                metadata=item.get("metadata", {}),
-            ))
+            findings.append(
+                Finding(
+                    finding_type=item.get("finding_type", ""),
+                    title=item.get("title", ""),
+                    description=item.get("description", ""),
+                    severity=Severity[sev_name] if sev_name in Severity.__members__ else Severity.UNKNOWN,
+                    file_path=item.get("file_path", ""),
+                    confidence=item.get("confidence", 1.0),
+                    cve_id=item.get("cve_id", ""),
+                    cvss_score=item.get("cvss_score", 0.0),
+                    remediation=item.get("remediation", ""),
+                    metadata=item.get("metadata", {}),
+                )
+            )
     return findings

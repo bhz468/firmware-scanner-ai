@@ -8,6 +8,7 @@ from enum import IntEnum
 
 class Severity(IntEnum):
     """Severity levels, ordered from worst to least."""
+
     CRITICAL = 0
     HIGH = 1
     MEDIUM = 2
@@ -31,15 +32,15 @@ SEVERITY_SCORES = {
 class Finding:
     """A single vulnerability finding."""
 
-    finding_type: str       # "credential", "cve", "binary_hardening", "entropy", "config"
-    title: str              # Short summary, e.g. "Hardcoded password in uhttpd.conf"
-    description: str        # Full explanation
-    severity: Severity      # How bad it is
-    file_path: str = ""     # Where it was found
-    confidence: float = 1.0 # 0.0–1.0, ML-adjusted later
-    cve_id: str = ""        # e.g. "CVE-2023-1234"
-    cvss_score: float = 0.0 # Original CVSS if from NVD
-    remediation: str = ""   # How to fix it
+    finding_type: str  # "credential", "cve", "binary_hardening", "entropy", "config"
+    title: str  # Short summary, e.g. "Hardcoded password in uhttpd.conf"
+    description: str  # Full explanation
+    severity: Severity  # How bad it is
+    file_path: str = ""  # Where it was found
+    confidence: float = 1.0  # 0.0–1.0, ML-adjusted later
+    cve_id: str = ""  # e.g. "CVE-2023-1234"
+    cvss_score: float = 0.0  # Original CVSS if from NVD
+    remediation: str = ""  # How to fix it
     metadata: dict = field(default_factory=dict)  # Extra data per finding type
 
     @property

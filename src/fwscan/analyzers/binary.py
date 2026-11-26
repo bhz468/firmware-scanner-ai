@@ -42,79 +42,88 @@ def _check_single_elf(path: Path) -> list[Finding]:
         # --- 1. NX (No-eXecute) ---
         nx_enabled = _check_nx(elf)
         if not nx_enabled:
-            findings.append(Finding(
-                finding_type="hardening",
-                title="NX disabled",
-                description=(
-                    f"Binary '{path.name}' has an executable stack. "
-                    "An attacker can inject and run shellcode directly on the stack."
-                ),
-                severity=Severity.HIGH,
-                file_path=str(path),
-                confidence=1.0,
-                remediation="Recompile with NX enabled (gcc default, do not pass -z execstack).",
-            ))
+            findings.append(
+                Finding(
+                    finding_type="hardening",
+                    title="NX disabled",
+                    description=(
+                        f"Binary '{path.name}' has an executable stack. "
+                        "An attacker can inject and run shellcode directly on the stack."
+                    ),
+                    severity=Severity.HIGH,
+                    file_path=str(path),
+                    confidence=1.0,
+                    remediation="Recompile with NX enabled (gcc default, do not pass -z execstack).",
+                )
+            )
 
         # --- 2. RELRO ---
         relro = _check_relro(elf)
         if relro == "none":
-            findings.append(Finding(
-                finding_type="hardening",
-                title="No RELRO",
-                description=(
-                    f"Binary '{path.name}' has no RELRO protection. "
-                    "The GOT (Global Offset Table) is writable, allowing function-pointer hijacking."
-                ),
-                severity=Severity.HIGH,
-                file_path=str(path),
-                confidence=1.0,
-                remediation="Recompile with full RELRO: gcc -Wl,-z,relro,-z,now",
-            ))
+            findings.append(
+                Finding(
+                    finding_type="hardening",
+                    title="No RELRO",
+                    description=(
+                        f"Binary '{path.name}' has no RELRO protection. "
+                        "The GOT (Global Offset Table) is writable, allowing function-pointer hijacking."
+                    ),
+                    severity=Severity.HIGH,
+                    file_path=str(path),
+                    confidence=1.0,
+                    remediation="Recompile with full RELRO: gcc -Wl,-z,relro,-z,now",
+                )
+            )
         elif relro == "partial":
-            findings.append(Finding(
-                finding_type="hardening",
-                title="Partial RELRO only",
-                description=(
-                    f"Binary '{path.name}' has partial RELRO. "
-                    "Some GOT entries remain writable after loading."
-                ),
-                severity=Severity.MEDIUM,
-                file_path=str(path),
-                confidence=1.0,
-                remediation="Upgrade to full RELRO: gcc -Wl,-z,relro,-z,now",
-            ))
+            findings.append(
+                Finding(
+                    finding_type="hardening",
+                    title="Partial RELRO only",
+                    description=(
+                        f"Binary '{path.name}' has partial RELRO. Some GOT entries remain writable after loading."
+                    ),
+                    severity=Severity.MEDIUM,
+                    file_path=str(path),
+                    confidence=1.0,
+                    remediation="Upgrade to full RELRO: gcc -Wl,-z,relro,-z,now",
+                )
+            )
 
         # --- 3. Stack canary ---
         has_canary = _check_canary(elf)
         if not has_canary:
-            findings.append(Finding(
-                finding_type="hardening",
-                title="No stack canary",
-                description=(
-                    f"Binary '{path.name}' was compiled without stack canaries. "
-                    "Buffer overflows can silently overwrite the return address."
-                ),
-                severity=Severity.HIGH,
-                file_path=str(path),
-                confidence=0.9,  # symbol might be stripped
-                remediation="Recompile with -fstack-protector-strong or -fstack-protector-all.",
-            ))
+            findings.append(
+                Finding(
+                    finding_type="hardening",
+                    title="No stack canary",
+                    description=(
+                        f"Binary '{path.name}' was compiled without stack canaries. "
+                        "Buffer overflows can silently overwrite the return address."
+                    ),
+                    severity=Severity.HIGH,
+                    file_path=str(path),
+                    confidence=0.9,  # symbol might be stripped
+                    remediation="Recompile with -fstack-protector-strong or -fstack-protector-all.",
+                )
+            )
 
         # --- 4. PIE (Position Independent Executable) ---
         is_pie = _check_pie(elf)
         if not is_pie:
-            findings.append(Finding(
-                finding_type="hardening",
-                title="Not PIE — no ASLR",
-                description=(
-                    f"Binary '{path.name}' is not position-independent. "
-                    "It loads at a fixed address, making exploits easier to write."
-                ),
-                severity=Severity.MEDIUM,
-                file_path=str(path),
-                confidence=1.0,
-                remediation="Recompile as PIE: gcc -fPIE -pie",
-            ))
+            findings.append(
+                Finding(
+                    finding_type="hardening",
+                    title="Not PIE — no ASLR",
+                    description=(
+                        f"Binary '{path.name}' is not position-independent. "
+                        "It loads at a fixed address, making exploits easier to write."
+                    ),
+                    severity=Severity.MEDIUM,
+                    file_path=str(path),
+                    confidence=1.0,
+                    remediation="Recompile as PIE: gcc -fPIE -pie",
+                )
+            )
 
     return findings
 

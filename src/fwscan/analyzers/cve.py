@@ -101,6 +101,7 @@ SOFTWARE_PATTERNS: list[tuple[str, str, str, re.Pattern]] = [
 @dataclass
 class SoftwareMatch:
     """A software component found in the firmware with its version."""
+
     name: str
     vendor: str
     product: str
@@ -128,8 +129,7 @@ async def analyze_cves(
         log.info("no_software_versions_found")
         return []
 
-    log.info("software_found", components=len(matches),
-             names=[m.name + " " + m.version for m in matches])
+    log.info("software_found", components=len(matches), names=[m.name + " " + m.version for m in matches])
 
     # Step 2: query NVD for each component
     findings: list[Finding] = []
@@ -223,22 +223,24 @@ async def _query_nvd(
         # Extract description (English)
         description = _extract_description(cve_data)
 
-        findings.append(Finding(
-            finding_type="cve",
-            title=f"{cve_id} — {match.name} {match.version}",
-            description=description,
-            severity=severity,
-            file_path=match.source_file,
-            confidence=0.85,  # CPE match is strong but version ranges can be tricky
-            cve_id=cve_id,
-            cvss_score=cvss_score,
-            remediation=f"Update {match.name} to the latest patched version.",
-            metadata={
-                "component": match.name,
-                "version": match.version,
-                "cpe": match.cpe,
-            },
-        ))
+        findings.append(
+            Finding(
+                finding_type="cve",
+                title=f"{cve_id} — {match.name} {match.version}",
+                description=description,
+                severity=severity,
+                file_path=match.source_file,
+                confidence=0.85,  # CPE match is strong but version ranges can be tricky
+                cve_id=cve_id,
+                cvss_score=cvss_score,
+                remediation=f"Update {match.name} to the latest patched version.",
+                metadata={
+                    "component": match.name,
+                    "version": match.version,
+                    "cpe": match.cpe,
+                },
+            )
+        )
 
     return findings
 

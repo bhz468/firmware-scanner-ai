@@ -12,48 +12,127 @@ from fwscan.utils.logging import get_logger
 log = get_logger("filesystem")
 
 # Skip these extensions (binary/media/style files — useless for security analysis)
-SKIP_EXTENSIONS = frozenset({
-    ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".ico", ".svg", ".webp",
-    ".mp3", ".mp4", ".wav", ".avi", ".mkv", ".flv",
-    ".woff", ".woff2", ".ttf", ".eot", ".otf",
-    ".pyc", ".pyo", ".class", ".o", ".ko",
-    ".gz", ".bz2", ".xz", ".zip", ".tar", ".rar", ".7z",
-    ".css", ".min.js", ".map",
-})
+SKIP_EXTENSIONS = frozenset(
+    {
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".gif",
+        ".bmp",
+        ".ico",
+        ".svg",
+        ".webp",
+        ".mp3",
+        ".mp4",
+        ".wav",
+        ".avi",
+        ".mkv",
+        ".flv",
+        ".woff",
+        ".woff2",
+        ".ttf",
+        ".eot",
+        ".otf",
+        ".pyc",
+        ".pyo",
+        ".class",
+        ".o",
+        ".ko",
+        ".gz",
+        ".bz2",
+        ".xz",
+        ".zip",
+        ".tar",
+        ".rar",
+        ".7z",
+        ".css",
+        ".min.js",
+        ".map",
+    }
+)
 
 # Directories to skip entirely (no security value)
-SKIP_DIRS = frozenset({
-    "__pycache__", "node_modules", ".git", "locale", "locales",
-    "i18n", "l10n", "fonts", "icons", "images",
-})
+SKIP_DIRS = frozenset(
+    {
+        "__pycache__",
+        "node_modules",
+        ".git",
+        "locale",
+        "locales",
+        "i18n",
+        "l10n",
+        "fonts",
+        "icons",
+        "images",
+    }
+)
 
 # ELF magic bytes — first 4 bytes of every ELF binary
 ELF_MAGIC = b"\x7fELF"
 
 # Config file extensions
-CONFIG_EXTENSIONS = frozenset({
-    ".conf", ".cfg", ".ini", ".yaml", ".yml", ".json", ".xml",
-    ".properties", ".env", ".toml",
-})
+CONFIG_EXTENSIONS = frozenset(
+    {
+        ".conf",
+        ".cfg",
+        ".ini",
+        ".yaml",
+        ".yml",
+        ".json",
+        ".xml",
+        ".properties",
+        ".env",
+        ".toml",
+    }
+)
 
 # Known config filenames in firmware (router/IoT specific)
-CONFIG_NAMES = frozenset({
-    "passwd", "shadow", "hosts", "resolv.conf", "httpd.conf",
-    "nginx.conf", "sshd_config", "ssh_config", "lighttpd.conf",
-    "wireless", "network", "firewall", "dhcp", "dropbear",
-    "uhttpd", "miniupnpd.conf", "smb.conf", "vsftpd.conf",
-})
+CONFIG_NAMES = frozenset(
+    {
+        "passwd",
+        "shadow",
+        "hosts",
+        "resolv.conf",
+        "httpd.conf",
+        "nginx.conf",
+        "sshd_config",
+        "ssh_config",
+        "lighttpd.conf",
+        "wireless",
+        "network",
+        "firewall",
+        "dhcp",
+        "dropbear",
+        "uhttpd",
+        "miniupnpd.conf",
+        "smb.conf",
+        "vsftpd.conf",
+    }
+)
 
 # Text file extensions
-TEXT_EXTENSIONS = frozenset({
-    ".txt", ".sh", ".py", ".pl", ".rb", ".lua", ".awk",
-    ".sed", ".html", ".htm", ".md", ".log",
-})
+TEXT_EXTENSIONS = frozenset(
+    {
+        ".txt",
+        ".sh",
+        ".py",
+        ".pl",
+        ".rb",
+        ".lua",
+        ".awk",
+        ".sed",
+        ".html",
+        ".htm",
+        ".md",
+        ".log",
+    }
+)
 
 
 @dataclass
 class FileIndex:
     """Index of all files in the extracted filesystem, classified by type."""
+
     rootfs: Path
     text_files: list[Path] = field(default_factory=list)
     elf_binaries: list[Path] = field(default_factory=list)

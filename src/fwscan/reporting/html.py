@@ -78,7 +78,7 @@ def _generate_simple_html(
             <td>{f.description}</td>
             <td>{f.file_path}</td>
             <td>{f.confidence:.0%}</td>
-            <td>{f.remediation or '-'}</td>
+            <td>{f.remediation or "-"}</td>
         </tr>"""
 
     html = f"""<!DOCTYPE html>
@@ -89,11 +89,11 @@ th{{background:#1e293b}}h1{{color:#38bdf8}}.summary{{display:flex;gap:1rem;margi
 <body><h1>fwscan v{__version__}</h1>
 <p>Firmware: {firmware_name} | Generated: {now} | Duration: {scan_duration:.1f}s</p>
 <div class="summary">
-<span>Critical: {summary.get('critical',0)}</span>
-<span>High: {summary.get('high',0)}</span>
-<span>Medium: {summary.get('medium',0)}</span>
-<span>Low: {summary.get('low',0)}</span>
-<span>Total: {summary.get('total',0)}</span></div>
+<span>Critical: {summary.get("critical", 0)}</span>
+<span>High: {summary.get("high", 0)}</span>
+<span>Medium: {summary.get("medium", 0)}</span>
+<span>Low: {summary.get("low", 0)}</span>
+<span>Total: {summary.get("total", 0)}</span></div>
 <table><tr><th>Severity</th><th>Title</th><th>Description</th><th>File</th><th>Confidence</th><th>Remediation</th></tr>
 {rows}</table></body></html>"""
 

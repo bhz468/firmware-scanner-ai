@@ -35,10 +35,7 @@ async def generate_json(
             "duration_seconds": round(scan_duration, 2),
         },
         "summary": summary,
-        "findings": [
-            _finding_to_dict(f)
-            for f in sorted(findings, key=lambda x: x.risk_score, reverse=True)
-        ],
+        "findings": [_finding_to_dict(f) for f in sorted(findings, key=lambda x: x.risk_score, reverse=True)],
     }
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

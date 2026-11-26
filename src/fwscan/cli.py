@@ -51,12 +51,14 @@ def scan(
     from fwscan.orchestrator import scan_firmware
 
     try:
-        result = asyncio.run(scan_firmware(
-            firmware_path=firmware,
-            output_dir=output,
-            skip_ai=skip_ai,
-            skip_cve=skip_cve,
-        ))
+        result = asyncio.run(
+            scan_firmware(
+                firmware_path=firmware,
+                output_dir=output,
+                skip_ai=skip_ai,
+                skip_cve=skip_cve,
+            )
+        )
     except KeyboardInterrupt:
         console.print("\n[yellow]Scan interrupted by user.[/yellow]")
         sys.exit(1)

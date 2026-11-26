@@ -1,6 +1,5 @@
 """Tests for core utilities — scoring, cache, and data models."""
 
-
 import pytest
 
 from fwscan.utils.cache import cache_get, cache_set, file_sha256
@@ -9,6 +8,7 @@ from fwscan.utils.scoring import Finding, Severity, score_and_sort, summarize
 # ---------------------------------------------------------------------------
 # Finding & Severity
 # ---------------------------------------------------------------------------
+
 
 class TestSeverity:
     def test_ordering(self):
@@ -58,16 +58,28 @@ class TestFinding:
 class TestScoreAndSort:
     def test_sorts_by_risk_score_descending(self):
         f_low = Finding(
-            finding_type="test", title="low", description="",
-            severity=Severity.LOW, file_path="/a", confidence=0.5,
+            finding_type="test",
+            title="low",
+            description="",
+            severity=Severity.LOW,
+            file_path="/a",
+            confidence=0.5,
         )
         f_crit = Finding(
-            finding_type="test", title="crit", description="",
-            severity=Severity.CRITICAL, file_path="/b", confidence=1.0,
+            finding_type="test",
+            title="crit",
+            description="",
+            severity=Severity.CRITICAL,
+            file_path="/b",
+            confidence=1.0,
         )
         f_med = Finding(
-            finding_type="test", title="med", description="",
-            severity=Severity.MEDIUM, file_path="/c", confidence=0.8,
+            finding_type="test",
+            title="med",
+            description="",
+            severity=Severity.MEDIUM,
+            file_path="/c",
+            confidence=0.8,
         )
         sorted_findings = score_and_sort([f_low, f_crit, f_med])
         assert sorted_findings[0].title == "crit"
@@ -80,12 +92,13 @@ class TestScoreAndSort:
 class TestSummarize:
     def test_counts_by_severity(self):
         findings = [
-            Finding(finding_type="a", title="", description="",
-                    severity=Severity.CRITICAL, file_path="/x", confidence=1.0),
-            Finding(finding_type="b", title="", description="",
-                    severity=Severity.CRITICAL, file_path="/y", confidence=0.9),
-            Finding(finding_type="c", title="", description="",
-                    severity=Severity.LOW, file_path="/z", confidence=0.5),
+            Finding(
+                finding_type="a", title="", description="", severity=Severity.CRITICAL, file_path="/x", confidence=1.0
+            ),
+            Finding(
+                finding_type="b", title="", description="", severity=Severity.CRITICAL, file_path="/y", confidence=0.9
+            ),
+            Finding(finding_type="c", title="", description="", severity=Severity.LOW, file_path="/z", confidence=0.5),
         ]
         s = summarize(findings)
         assert s["CRITICAL"] == 2
@@ -100,6 +113,7 @@ class TestSummarize:
 # ---------------------------------------------------------------------------
 # Cache
 # ---------------------------------------------------------------------------
+
 
 class TestCache:
     def test_sha256_consistent(self, tmp_path):
@@ -124,8 +138,12 @@ class TestCache:
     def test_cache_roundtrip(self):
         findings = [
             Finding(
-                finding_type="test", title="cached", description="desc",
-                severity=Severity.HIGH, file_path="/test", confidence=0.9,
+                finding_type="test",
+                title="cached",
+                description="desc",
+                severity=Severity.HIGH,
+                file_path="/test",
+                confidence=0.9,
             ),
         ]
         test_hash = "test_hash_roundtrip_002"

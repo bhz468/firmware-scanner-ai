@@ -85,30 +85,32 @@ async def detect_anomalies(all_files: list[Path]) -> list[Finding]:
             # More negative score = stronger anomaly = higher confidence
             confidence = min(0.5 + abs(float(score)) * 0.5, 0.95)
 
-            findings.append(Finding(
-                finding_type="anomaly",
-                title=f"Anomalous entropy profile: {path.name}",
-                description=(
-                    f"File '{path.name}' has an unusual entropy profile compared to "
-                    f"other files in this firmware. "
-                    f"Global entropy: {entropy_val:.2f}, "
-                    f"peak block entropy: {max_block:.2f}, "
-                    f"high-entropy block ratio: {high_ratio:.0%}. "
-                    "This could indicate hidden encrypted data, obfuscated code, "
-                    "or a packed payload."
-                ),
-                severity=Severity.MEDIUM,
-                file_path=str(path),
-                confidence=confidence,
-                remediation="Manually inspect this file for obfuscated or encrypted content.",
-                metadata={
-                    "anomaly_score": round(float(score), 4),
-                    "entropy": round(entropy_val, 3),
-                    "size_log": round(size_log, 2),
-                    "max_block_entropy": round(max_block, 3),
-                    "high_block_ratio": round(high_ratio, 3),
-                },
-            ))
+            findings.append(
+                Finding(
+                    finding_type="anomaly",
+                    title=f"Anomalous entropy profile: {path.name}",
+                    description=(
+                        f"File '{path.name}' has an unusual entropy profile compared to "
+                        f"other files in this firmware. "
+                        f"Global entropy: {entropy_val:.2f}, "
+                        f"peak block entropy: {max_block:.2f}, "
+                        f"high-entropy block ratio: {high_ratio:.0%}. "
+                        "This could indicate hidden encrypted data, obfuscated code, "
+                        "or a packed payload."
+                    ),
+                    severity=Severity.MEDIUM,
+                    file_path=str(path),
+                    confidence=confidence,
+                    remediation="Manually inspect this file for obfuscated or encrypted content.",
+                    metadata={
+                        "anomaly_score": round(float(score), 4),
+                        "entropy": round(entropy_val, 3),
+                        "size_log": round(size_log, 2),
+                        "max_block_entropy": round(max_block, 3),
+                        "high_block_ratio": round(high_ratio, 3),
+                    },
+                )
+            )
 
     log.info("anomaly_detection_done", total_files=len(X), anomalies=len(findings))
     return findings

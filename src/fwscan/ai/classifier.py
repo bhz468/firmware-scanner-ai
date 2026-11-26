@@ -84,22 +84,24 @@ async def classify_findings(findings: list[Finding]) -> list[Finding]:
         elif blended < finding.confidence:
             reduced += 1
 
-        adjusted.append(Finding(
-            finding_type=finding.finding_type,
-            title=finding.title,
-            description=finding.description,
-            severity=finding.severity,
-            file_path=finding.file_path,
-            confidence=round(blended, 3),
-            cve_id=finding.cve_id,
-            cvss_score=finding.cvss_score,
-            remediation=finding.remediation,
-            metadata={
-                **(finding.metadata or {}),
-                "classifier_raw": round(new_confidence, 3),
-                "original_confidence": finding.confidence,
-            },
-        ))
+        adjusted.append(
+            Finding(
+                finding_type=finding.finding_type,
+                title=finding.title,
+                description=finding.description,
+                severity=finding.severity,
+                file_path=finding.file_path,
+                confidence=round(blended, 3),
+                cve_id=finding.cve_id,
+                cvss_score=finding.cvss_score,
+                remediation=finding.remediation,
+                metadata={
+                    **(finding.metadata or {}),
+                    "classifier_raw": round(new_confidence, 3),
+                    "original_confidence": finding.confidence,
+                },
+            )
+        )
 
     log.info("classifier_done", boosted=boosted, reduced=reduced)
     return adjusted
@@ -130,9 +132,7 @@ def _extract_features(finding: Finding, all_findings: list[Finding]) -> list[flo
 
     # Feature 7: how many other findings share the same file
     # Files with multiple findings are more likely truly problematic
-    same_file_count = sum(
-        1 for f in all_findings if f.file_path == finding.file_path
-    )
+    same_file_count = sum(1 for f in all_findings if f.file_path == finding.file_path)
     # Normalize (cap at 10)
     file_density = min(same_file_count, 10) / 10.0
 

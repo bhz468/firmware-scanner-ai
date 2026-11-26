@@ -31,6 +31,7 @@ log = get_logger("orchestrator")
 @dataclass
 class ScanResult:
     """Final result of a firmware scan."""
+
     firmware_path: Path
     firmware_sha256: str
     findings: list[Finding]
@@ -69,7 +70,10 @@ async def scan_firmware(
         log.info("cache_hit", findings=len(cached))
         duration = time.monotonic() - start_time
         report_paths = await _generate_reports(
-            cached, output_dir, firmware_name, duration,
+            cached,
+            output_dir,
+            firmware_name,
+            duration,
         )
         return ScanResult(
             firmware_path=firmware_path,
@@ -145,7 +149,9 @@ async def scan_firmware(
 
         # 5a: Semantic CVE re-ranking
         context = build_firmware_context(
-            idx.text_files, idx.elf_binaries, idx.config_files,
+            idx.text_files,
+            idx.elf_binaries,
+            idx.config_files,
         )
         all_findings = await rerank_cve_findings(all_findings, context)
 
@@ -167,7 +173,10 @@ async def scan_firmware(
     # --- Step 8: Generate reports ---
     duration = time.monotonic() - start_time
     report_paths = await _generate_reports(
-        all_findings, output_dir, firmware_name, duration,
+        all_findings,
+        output_dir,
+        firmware_name,
+        duration,
     )
 
     summary = summarize(all_findings)

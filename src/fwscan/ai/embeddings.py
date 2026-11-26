@@ -24,6 +24,7 @@ def _get_model():
     if _model is None:
         try:
             from sentence_transformers import SentenceTransformer
+
             log.info("loading_model", model=MODEL_NAME)
             _model = SentenceTransformer(MODEL_NAME)
             log.info("model_loaded", model=MODEL_NAME)
@@ -122,22 +123,24 @@ async def rerank_cve_findings(
             else:
                 adjusted_confidence = max(finding.confidence - 0.2, 0.3)
 
-            reranked.append(Finding(
-                finding_type=finding.finding_type,
-                title=finding.title,
-                description=finding.description,
-                severity=finding.severity,
-                file_path=finding.file_path,
-                confidence=adjusted_confidence,
-                cve_id=finding.cve_id,
-                cvss_score=finding.cvss_score,
-                remediation=finding.remediation,
-                metadata={
-                    **(finding.metadata or {}),
-                    "semantic_similarity": round(sim_score, 3),
-                    "original_confidence": finding.confidence,
-                },
-            ))
+            reranked.append(
+                Finding(
+                    finding_type=finding.finding_type,
+                    title=finding.title,
+                    description=finding.description,
+                    severity=finding.severity,
+                    file_path=finding.file_path,
+                    confidence=adjusted_confidence,
+                    cve_id=finding.cve_id,
+                    cvss_score=finding.cvss_score,
+                    remediation=finding.remediation,
+                    metadata={
+                        **(finding.metadata or {}),
+                        "semantic_similarity": round(sim_score, 3),
+                        "original_confidence": finding.confidence,
+                    },
+                )
+            )
 
         log.info(
             "rerank_done",

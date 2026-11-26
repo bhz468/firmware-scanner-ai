@@ -144,26 +144,28 @@ def _scan_content(path: Path, content: str, is_config: bool) -> list[Finding]:
     # 1. Structural patterns (highest confidence — private keys, shadow hashes)
     for pattern, title, severity, confidence in STRUCTURAL_PATTERNS:
         for match in pattern.finditer(content):
-            line_no = content[:match.start()].count("\n") + 1
+            line_no = content[: match.start()].count("\n") + 1
             if line_no in matched_lines:
                 continue
             matched_lines.add(line_no)
 
-            findings.append(Finding(
-                finding_type="credential",
-                title=title,
-                description=f"Found at line {line_no} in {path.name}",
-                severity=severity,
-                file_path=str(path),
-                confidence=confidence,
-                remediation="Remove hardcoded credential and use environment variables or a secrets manager.",
-                metadata={"line": line_no, "match_preview": _safe_preview(match.group())},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="credential",
+                    title=title,
+                    description=f"Found at line {line_no} in {path.name}",
+                    severity=severity,
+                    file_path=str(path),
+                    confidence=confidence,
+                    remediation="Remove hardcoded credential and use environment variables or a secrets manager.",
+                    metadata={"line": line_no, "match_preview": _safe_preview(match.group())},
+                )
+            )
 
     # 2. Assignment patterns (password=value, api_key=value)
     for pattern, title, base_confidence in ASSIGNMENT_PATTERNS:
         for match in pattern.finditer(content):
-            line_no = content[:match.start()].count("\n") + 1
+            line_no = content[: match.start()].count("\n") + 1
             if line_no in matched_lines:
                 continue
             matched_lines.add(line_no)
@@ -176,37 +178,41 @@ def _scan_content(path: Path, content: str, is_config: bool) -> list[Finding]:
             if _is_placeholder(value):
                 continue
 
-            findings.append(Finding(
-                finding_type="credential",
-                title=title,
-                description=f"Found at line {line_no} in {path.name}",
-                severity=Severity.HIGH,
-                file_path=str(path),
-                confidence=confidence,
-                remediation="Remove hardcoded credential and use environment variables or a secrets manager.",
-                metadata={"line": line_no, "match_preview": _safe_preview(match.group())},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="credential",
+                    title=title,
+                    description=f"Found at line {line_no} in {path.name}",
+                    severity=Severity.HIGH,
+                    file_path=str(path),
+                    confidence=confidence,
+                    remediation="Remove hardcoded credential and use environment variables or a secrets manager.",
+                    metadata={"line": line_no, "match_preview": _safe_preview(match.group())},
+                )
+            )
 
     # 3. Mention patterns (lower confidence)
     for pattern, title, base_confidence in MENTION_PATTERNS:
         for match in pattern.finditer(content):
-            line_no = content[:match.start()].count("\n") + 1
+            line_no = content[: match.start()].count("\n") + 1
             if line_no in matched_lines:
                 continue
             matched_lines.add(line_no)
 
             confidence = min(base_confidence + (0.1 if is_config else 0.0), 1.0)
 
-            findings.append(Finding(
-                finding_type="credential",
-                title=title,
-                description=f"Found at line {line_no} in {path.name}",
-                severity=Severity.MEDIUM,
-                file_path=str(path),
-                confidence=confidence,
-                remediation="Verify this is not an active credential. Remove or rotate if it is.",
-                metadata={"line": line_no},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="credential",
+                    title=title,
+                    description=f"Found at line {line_no} in {path.name}",
+                    severity=Severity.MEDIUM,
+                    file_path=str(path),
+                    confidence=confidence,
+                    remediation="Verify this is not an active credential. Remove or rotate if it is.",
+                    metadata={"line": line_no},
+                )
+            )
 
     return findings
 
@@ -214,9 +220,23 @@ def _scan_content(path: Path, content: str, is_config: bool) -> list[Finding]:
 def _is_placeholder(value: str) -> bool:
     """Filter out obvious placeholder values to reduce false positives."""
     placeholders = {
-        "xxx", "yyy", "zzz", "changeme", "placeholder", "example",
-        "your_password", "your_key", "insert_here", "todo", "fixme",
-        "none", "null", "empty", "test", "default", "password",
+        "xxx",
+        "yyy",
+        "zzz",
+        "changeme",
+        "placeholder",
+        "example",
+        "your_password",
+        "your_key",
+        "insert_here",
+        "todo",
+        "fixme",
+        "none",
+        "null",
+        "empty",
+        "test",
+        "default",
+        "password",
     }
     return value.lower().strip("'\"") in placeholders
 

@@ -19,9 +19,9 @@ MAX_FILE_SIZE = 50 * 1024 * 1024  # 50 MB
 
 # --- Thresholds ---
 # Global entropy thresholds by file type
-THRESHOLD_GENERIC = 7.5       # any file above this is suspicious
-THRESHOLD_TEXT = 6.0           # text/config files above this are suspicious
-THRESHOLD_SMALL_FILE = 7.0    # small files (< 4 KB) — lower bar, could be a key
+THRESHOLD_GENERIC = 7.5  # any file above this is suspicious
+THRESHOLD_TEXT = 6.0  # text/config files above this are suspicious
+THRESHOLD_SMALL_FILE = 7.0  # small files (< 4 KB) — lower bar, could be a key
 
 # Block-level: flag blocks with entropy above this inside a low-entropy file
 BLOCK_HIGH_ENTROPY = 6.5
@@ -65,54 +65,60 @@ async def analyze_entropy(
 
         # --- Rule 1: High global entropy for text/config files ---
         if is_text and global_entropy > THRESHOLD_TEXT:
-            findings.append(Finding(
-                finding_type="entropy",
-                title="High entropy in text file",
-                description=(
-                    f"Text file '{path.name}' has entropy {global_entropy:.2f}/8.0. "
-                    "This is unusual for text and may indicate base64-encoded data, "
-                    "obfuscated content, or embedded encrypted payloads."
-                ),
-                severity=Severity.MEDIUM,
-                file_path=str(path),
-                confidence=min(0.5 + (global_entropy - THRESHOLD_TEXT) * 0.2, 0.95),
-                remediation="Inspect the file for base64 blobs or encoded payloads.",
-                metadata={"entropy": round(global_entropy, 3), "size": size},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="entropy",
+                    title="High entropy in text file",
+                    description=(
+                        f"Text file '{path.name}' has entropy {global_entropy:.2f}/8.0. "
+                        "This is unusual for text and may indicate base64-encoded data, "
+                        "obfuscated content, or embedded encrypted payloads."
+                    ),
+                    severity=Severity.MEDIUM,
+                    file_path=str(path),
+                    confidence=min(0.5 + (global_entropy - THRESHOLD_TEXT) * 0.2, 0.95),
+                    remediation="Inspect the file for base64 blobs or encoded payloads.",
+                    metadata={"entropy": round(global_entropy, 3), "size": size},
+                )
+            )
 
         # --- Rule 2: Small high-entropy file (possible key or cert) ---
         elif not is_elf and size < 4096 and global_entropy > THRESHOLD_SMALL_FILE:
-            findings.append(Finding(
-                finding_type="entropy",
-                title="Small high-entropy file (possible key)",
-                description=(
-                    f"Small file '{path.name}' ({size} bytes) has entropy "
-                    f"{global_entropy:.2f}/8.0. Small files with near-random content "
-                    "are often cryptographic keys, certificates, or encrypted data."
-                ),
-                severity=Severity.HIGH,
-                file_path=str(path),
-                confidence=0.7,
-                remediation="Check if this is a private key or sensitive cryptographic material.",
-                metadata={"entropy": round(global_entropy, 3), "size": size},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="entropy",
+                    title="Small high-entropy file (possible key)",
+                    description=(
+                        f"Small file '{path.name}' ({size} bytes) has entropy "
+                        f"{global_entropy:.2f}/8.0. Small files with near-random content "
+                        "are often cryptographic keys, certificates, or encrypted data."
+                    ),
+                    severity=Severity.HIGH,
+                    file_path=str(path),
+                    confidence=0.7,
+                    remediation="Check if this is a private key or sensitive cryptographic material.",
+                    metadata={"entropy": round(global_entropy, 3), "size": size},
+                )
+            )
 
         # --- Rule 3: Very high global entropy on any non-ELF file ---
         elif not is_elf and global_entropy > THRESHOLD_GENERIC:
-            findings.append(Finding(
-                finding_type="entropy",
-                title="Very high entropy file",
-                description=(
-                    f"File '{path.name}' has entropy {global_entropy:.2f}/8.0. "
-                    "This suggests encrypted, compressed, or packed content. "
-                    "In firmware, this can hide backdoors or obfuscated payloads."
-                ),
-                severity=Severity.MEDIUM,
-                file_path=str(path),
-                confidence=min(0.4 + (global_entropy - THRESHOLD_GENERIC) * 0.3, 0.9),
-                remediation="Investigate whether the file is legitimately compressed or potentially malicious.",
-                metadata={"entropy": round(global_entropy, 3), "size": size},
-            ))
+            findings.append(
+                Finding(
+                    finding_type="entropy",
+                    title="Very high entropy file",
+                    description=(
+                        f"File '{path.name}' has entropy {global_entropy:.2f}/8.0. "
+                        "This suggests encrypted, compressed, or packed content. "
+                        "In firmware, this can hide backdoors or obfuscated payloads."
+                    ),
+                    severity=Severity.MEDIUM,
+                    file_path=str(path),
+                    confidence=min(0.4 + (global_entropy - THRESHOLD_GENERIC) * 0.3, 0.9),
+                    remediation="Investigate whether the file is legitimately compressed or potentially malicious.",
+                    metadata={"entropy": round(global_entropy, 3), "size": size},
+                )
+            )
 
         # --- Rule 4: Block analysis — high-entropy regions inside normal files ---
         if is_text and global_entropy < THRESHOLD_TEXT and size > BLOCK_SIZE * 4:

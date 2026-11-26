@@ -16,6 +16,7 @@ log = get_logger("extractor")
 @dataclass
 class ExtractionResult:
     """What the extraction produced — success or failure with details."""
+
     success: bool
     rootfs_path: Path | None
     extraction_dir: Path
@@ -61,14 +62,10 @@ async def extract_firmware(firmware_path: Path, output_dir: Path | None = None) 
     # Step 1: check that binwalk is installed
     if not shutil.which("binwalk"):
         errors.append("binwalk not found in PATH")
-        return ExtractionResult(
-            success=False, rootfs_path=None, extraction_dir=extract_dir, errors=errors
-        )
+        return ExtractionResult(success=False, rootfs_path=None, extraction_dir=extract_dir, errors=errors)
 
     # Step 2: run binwalk extraction
-    rc, stdout, stderr = await _run(
-        ["binwalk", "--extract", "--directory", str(extract_dir), str(firmware_path)]
-    )
+    rc, stdout, stderr = await _run(["binwalk", "--extract", "--directory", str(extract_dir), str(firmware_path)])
     if rc != 0:
         log.warning("binwalk_nonzero_exit", rc=rc, stderr=stderr[:500])
         errors.append(f"binwalk exited with code {rc}")
@@ -134,9 +131,7 @@ def _find_rootfs(base: Path) -> Path | None:
     return None
 
 
-async def _try_sasquatch(
-    firmware_path: Path, extract_dir: Path, errors: list[str]
-) -> Path | None:
+async def _try_sasquatch(firmware_path: Path, extract_dir: Path, errors: list[str]) -> Path | None:
     """
     Fallback: search for SquashFS magic bytes in the firmware,
     then try sasquatch to extract vendor-modified filesystems.
@@ -174,9 +169,7 @@ async def _try_sasquatch(
         dest = extract_dir / f"squashfs-root-{offset}"
         dest.mkdir(exist_ok=True)
 
-        rc, _, stderr = await _run(
-            ["sasquatch", "-f", "-d", str(dest), "-o", str(offset), str(firmware_path)]
-        )
+        rc, _, stderr = await _run(["sasquatch", "-f", "-d", str(dest), "-o", str(offset), str(firmware_path)])
         if rc == 0 and any(dest.iterdir()):
             log.info("sasquatch_success", offset=offset)
             return dest
