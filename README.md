@@ -2,7 +2,6 @@
 
 AI-powered firmware security analyzer — extracts, decompiles, and audits IoT/embedded firmware images for vulnerabilities, misconfigurations, and hardening gaps.
 
-Built as a portfolio project for cybersecurity master's program applications.
 
 ![Scan Output](docs/images/scan-output.png)
 
