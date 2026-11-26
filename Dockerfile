@@ -8,6 +8,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     binwalk \
     squashfs-tools \
     build-essential \
+    wget \
     git \
     && rm -rf /var/lib/apt/lists/*
 
@@ -19,6 +20,7 @@ RUN git clone https://github.com/devttys0/sasquatch.git /tmp/sasquatch && \
 
 # Install Python dependencies
 COPY pyproject.toml .
+COPY src/ ./src/
 RUN pip install --no-cache-dir --break-system-packages .
 
 # --- Stage 2: runtime image ---
