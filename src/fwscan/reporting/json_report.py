@@ -8,7 +8,7 @@ from pathlib import Path
 
 from fwscan import __version__
 from fwscan.utils.logging import get_logger
-from fwscan.utils.scoring import Finding, Severity, summarize
+from fwscan.utils.scoring import Finding, summarize
 
 log = get_logger("json_report")
 

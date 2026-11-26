@@ -11,7 +11,7 @@ from rich.console import Console
 from rich.table import Table
 
 from fwscan import __version__
-from fwscan.utils.logging import setup_logging, get_logger
+from fwscan.utils.logging import get_logger, setup_logging
 
 console = Console()
 
@@ -20,7 +20,6 @@ console = Console()
 @click.version_option(__version__, prog_name="fwscan")
 def main():
     """fwscan — AI-powered firmware security analyzer."""
-    pass
 
 
 @main.command()

@@ -7,27 +7,23 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from fwscan.utils.logging import get_logger
-from fwscan.utils.scoring import Finding, score_and_sort, summarize
-from fwscan.utils.cache import file_sha256, cache_get, cache_set
-
-from fwscan.extractors.firmware import extract_firmware
-from fwscan.extractors.filesystem import index_filesystem
-
-from fwscan.analyzers.binary import analyze_binaries
-from fwscan.analyzers.credentials import analyze_credentials
-from fwscan.analyzers.cve import analyze_cves
-from fwscan.analyzers.entropy import analyze_entropy
-from fwscan.analyzers.config import analyze_configs
-from fwscan.analyzers.crypto import analyze_crypto
-
-from fwscan.ai.embeddings import build_firmware_context, rerank_cve_findings
 from fwscan.ai.anomaly import detect_anomalies
 from fwscan.ai.classifier import classify_findings
-
-from fwscan.reporting.sarif import generate_sarif
+from fwscan.ai.embeddings import build_firmware_context, rerank_cve_findings
+from fwscan.analyzers.binary import analyze_binaries
+from fwscan.analyzers.config import analyze_configs
+from fwscan.analyzers.credentials import analyze_credentials
+from fwscan.analyzers.crypto import analyze_crypto
+from fwscan.analyzers.cve import analyze_cves
+from fwscan.analyzers.entropy import analyze_entropy
+from fwscan.extractors.filesystem import index_filesystem
+from fwscan.extractors.firmware import extract_firmware
 from fwscan.reporting.html import generate_html
 from fwscan.reporting.json_report import generate_json
+from fwscan.reporting.sarif import generate_sarif
+from fwscan.utils.cache import cache_get, cache_set, file_sha256
+from fwscan.utils.logging import get_logger
+from fwscan.utils.scoring import Finding, score_and_sort, summarize
 
 log = get_logger("orchestrator")
 

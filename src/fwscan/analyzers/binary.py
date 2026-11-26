@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from elftools.elf.elffile import ELFFile
 from elftools.elf.constants import P_FLAGS
 from elftools.elf.dynamic import DynamicSection
+from elftools.elf.elffile import ELFFile
 
 from fwscan.utils.logging import get_logger
 from fwscan.utils.scoring import Finding, Severity

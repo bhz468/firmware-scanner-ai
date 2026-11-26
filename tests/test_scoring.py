@@ -1,12 +1,10 @@
 """Tests for core utilities — scoring, cache, and data models."""
 
-from pathlib import Path
 
 import pytest
 
+from fwscan.utils.cache import cache_get, cache_set, file_sha256
 from fwscan.utils.scoring import Finding, Severity, score_and_sort, summarize
-from fwscan.utils.cache import file_sha256, cache_get, cache_set
-
 
 # ---------------------------------------------------------------------------
 # Finding & Severity
